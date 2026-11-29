@@ -1,5 +1,8 @@
 // The invite page. The token is after # in the link, so the server hosting this page never sees
-// it. The page hands it to the app and keeps no record of it.
+// it. The page hands it to the app and keeps no record of it. It also asks the app's own server
+// for a glimpse of any note with the invite, sending it nothing but the token.
+
+import { server } from "./config.js";
 
 // Must match _token in app/lib/core/deep_links.dart. A test checks they stay the same.
 const tokenPattern = /^[A-Za-z0-9_-]{20,}$/;
@@ -39,6 +42,50 @@ export async function getApp(copyText, go, link, storeUrl) {
   return true;
 }
 
+/**
+ * A glimpse of the invite's note: who it's from, its first line and its tiny picture. Null when
+ * there's no server set, no note, or no answer, so the page works just as it would without one.
+ */
+export async function glimpseOf(token, server, fetchFn) {
+  if (!server.url) return null;
+  try {
+    const response = await fetchFn(`${server.url}/rest/v1/rpc/preview_invite`, {
+      method: "POST",
+      headers: {
+        apikey: server.key,
+        Authorization: `Bearer ${server.key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_token: token }),
+      referrerPolicy: "no-referrer",
+    });
+    if (!response.ok) return null;
+    const [row] = await response.json();
+    if (!row?.has_note) return null;
+    return {
+      name: row.inviter_name ?? null,
+      line: row.glimpse_line ?? null,
+      picture: row.glimpse ? `data:image/jpeg;base64,${row.glimpse}` : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Text only, never markup: the name and line are written by people.
+function showGlimpse(glimpse) {
+  if (!glimpse) return;
+  if (glimpse.name) document.getElementById("heading").textContent = `${glimpse.name} wrote you something`;
+  if (!glimpse.picture && !glimpse.line) return;
+  const picture = document.getElementById("glimpse-picture");
+  if (glimpse.picture) picture.src = glimpse.picture;
+  picture.hidden = !glimpse.picture;
+  const line = document.getElementById("glimpse-line");
+  line.textContent = glimpse.line ? `“${glimpse.line}”` : "";
+  line.hidden = !glimpse.line;
+  show("glimpse");
+}
+
 function show(id) {
   document.getElementById(id).hidden = false;
 }
@@ -52,6 +99,7 @@ function setUp() {
 
   show("invite");
   document.getElementById("open").href = appLink(token);
+  glimpseOf(token, server, (url, init) => fetch(url, init)).then(showGlimpse);
 
   const platform = platformOf(navigator.userAgent);
   const store = stores[platform] ?? "";

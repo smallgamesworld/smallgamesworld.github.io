@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <title>Your invite</title>
@@ -13,7 +13,11 @@
 <body>
   <main>
     <section id="invite" hidden>
-      <h1>You've been invited to Diary of Ten</h1>
+      <h1 id="heading">You've been invited to Diary of Ten</h1>
+      <figure id="glimpse" hidden>
+        <img id="glimpse-picture" alt="" hidden>
+        <blockquote id="glimpse-line" hidden></blockquote>
+      </figure>
       <p>Someone has asked you into their circle, a small private group of up to ten people.</p>
       <p><button id="main" type="button" class="button"></button></p>
       <p id="note" role="status"></p>
