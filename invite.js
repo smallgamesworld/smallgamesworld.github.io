@@ -7,9 +7,20 @@ import { server } from "./config.js";
 // Must match _token in app/lib/core/deep_links.dart. A test checks they stay the same.
 const tokenPattern = /^[A-Za-z0-9_-]{20,}$/;
 
-/** The token in the page's #, or null if there isn't a valid one. */
+// Characters that show as nothing, which chat apps and keyboards can add to a link.
+// Must match _invisible in app/lib/core/deep_links.dart. A test checks they stay the same.
+const invisible = /[\u00AD\u180E\u200B-\u200D\u2060\uFEFF]/g;
+
+/** The token in the page's #, or null if there isn't a valid one. Invisible characters, as typed
+ * or as the browser encodes them, are ignored; nothing else is forgiven. */
 export function tokenFrom(hash) {
-  const token = hash.startsWith("#") ? hash.slice(1) : "";
+  let token = hash.startsWith("#") ? hash.slice(1) : "";
+  try {
+    token = decodeURIComponent(token);
+  } catch {
+    // Broken encoding is left as it is, and fails the check below.
+  }
+  token = token.replace(invisible, "");
   return tokenPattern.test(token) ? token : null;
 }
 
