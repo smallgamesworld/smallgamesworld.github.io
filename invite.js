@@ -32,7 +32,7 @@ export function appLink(token) {
 /** Where each phone gets the app. Empty until there is somewhere, and then only Copy is offered. */
 export const stores = {
   android: "https://play.google.com/apps/internaltest/4699353918281410718",
-  ios: "https://testflight.apple.com/join/xfTKx3uf",
+  ios: "https://apps.apple.com/app/id6836799097",
 };
 
 /** The kind of phone, from the browser's own description of itself. */
